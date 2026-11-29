@@ -496,3 +496,24 @@ func TestGenerateAlwaysReturnsAResponse(t *testing.T) {
 		t.Fatal("Response = nil on a validation error")
 	}
 }
+
+func TestGeminiAPIUsesV1Beta(t *testing.T) {
+	t.Parallel()
+	var path string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		path = r.URL.Path
+		_, _ = w.Write([]byte(stubResponse("ok", 1, 1, 0)))
+	}))
+	defer srv.Close()
+
+	c, err := New(t.Context(), Config{APIKey: "k", BaseURL: srv.URL})
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	if _, err := c.Generate(t.Context(), Request{Parts: Text("hi"), ThinkingBudget: NoThinking()}); err != nil {
+		t.Fatalf("Generate: %v", err)
+	}
+	if !strings.HasPrefix(path, "/v1beta/") {
+		t.Errorf("request path = %q, want /v1beta/ prefix", path)
+	}
+}

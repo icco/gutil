@@ -77,6 +77,8 @@ func New(ctx context.Context, cfg Config) (*Client, error) {
 	if cfg.APIKey != "" {
 		gc.Backend = genai.BackendGeminiAPI
 		gc.APIKey = cfg.APIKey
+		// genai defaults the Gemini API to v1, which rejects ThinkingConfig.
+		gc.HTTPOptions.APIVersion = "v1beta"
 	} else {
 		gc.Backend = genai.BackendVertexAI
 		gc.Project = cfg.Project
